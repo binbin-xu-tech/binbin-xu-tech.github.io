@@ -21,6 +21,7 @@ img{max-width:100%}
 .greedy-nav a{display:block;margin:0 0.9rem;padding:0.5rem 0;color:#7a8288;font-size:0.85em;text-decoration:none;white-space:nowrap}
 .greedy-nav a:hover{color:#000;text-decoration:none}
 .greedy-nav a.site-title:hover{color:#7a8288}
+.nav-links{display:contents}
 
 /* LAYOUT */
 #main{max-width:1280px;margin:1.2em auto 3em;padding:0 1em;display:flex;align-items:flex-start}
@@ -52,10 +53,35 @@ img{max-width:100%}
 .scrollable li{margin-bottom:0.5em;line-height:1.55}
 
 @media(max-width:760px){
-  #main{flex-direction:column}
-  .sidebar{position:static;width:100%;flex:none;margin:0 auto 1.5em}
+  /* nav: title on its own line, section links in one swipeable row */
+  .masthead__inner-wrap{padding:0}
+  .greedy-nav{display:block;min-height:0}
+  .greedy-nav .site-title{display:block;margin:0;padding:0.6rem 1rem 0.2rem;font-size:1.05em}
+  .nav-links{display:flex;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:0 0.4rem;
+    -webkit-mask-image:linear-gradient(to right,#000 88%,transparent);mask-image:linear-gradient(to right,#000 88%,transparent)}
+  .nav-links::-webkit-scrollbar{display:none}
+  .nav-links a{flex:0 0 auto;margin:0;padding:0.45rem 0.6rem 0.55rem;font-size:0.85em}
+  .page__content h1,.page__content h3[id]{scroll-margin-top:90px}
+
+  /* layout */
+  #main{flex-direction:column;margin-top:1em}
+  .sidebar{position:static;width:100%;flex:none;margin:0 auto 1.2em;padding-bottom:1.2em;border-bottom:1px solid #f2f3f3}
   .page{padding-left:0}
-  .author__avatar,.author__name{text-align:center}
+
+  /* profile card */
+  .author__avatar img{width:120px;height:120px}
+  .author__name{font-size:1.25em;margin:6px 0 8px}
+  .author__urls{display:flex;flex-wrap:wrap;justify-content:center;gap:0.3em 1.1em;text-align:center}
+  .author__urls li{margin:0;font-size:0.9em}
+  .author__urls li:first-child{flex-basis:100%;margin-bottom:0.4em!important}
+
+  /* content */
+  .bigname{font-size:1.6rem}
+  .page__content{overflow-wrap:break-word}
+  .page__content h1{font-size:1.3em;margin-top:1em}
+  .page__content ul,.page__content ol{padding-left:1.25em}
+  .page__content ol>li>ul{padding-left:1em}
+  .scrollable{max-height:300px}
 }
 </style>
 </head>
@@ -65,6 +91,7 @@ img{max-width:100%}
   <div class="masthead__inner-wrap">
     <nav class="greedy-nav">
       <a href="#about-me" class="site-title">Xu Binbin (徐彬彬)</a>
+      <div class="nav-links">
       <a href="#about-me">About Me</a>
       <a href="#news">News</a>
       <a href="#educations">Educations</a>
@@ -74,6 +101,7 @@ img{max-width:100%}
       <a href="#honors-and-awards">Honors and Awards</a>
       <a href="#professional-service">Professional Service</a>
       <a href="#skills">Skills</a>
+      </div>
     </nav>
   </div>
 </div>
@@ -311,8 +339,16 @@ const nav=document.querySelectorAll('.greedy-nav a[href^="#"]');
 const secs=[...nav].map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);
 window.addEventListener('scroll',()=>{
   let cur='';
-  secs.forEach(s=>{if(window.scrollY>=s.offsetTop-70)cur=s.id;});
-  nav.forEach(a=>a.style.color=(a.getAttribute('href')==='#'+cur&&!a.classList.contains('site-title'))?'#000':'');
+  const off=Math.max(70,document.querySelector('.masthead').offsetHeight+20);
+  secs.forEach(s=>{if(window.scrollY>=s.offsetTop-off)cur=s.id;});
+  nav.forEach(a=>{
+    const on=a.getAttribute('href')==='#'+cur&&!a.classList.contains('site-title');
+    a.style.color=on?'#000':'';
+    const row=a.parentElement;
+    if(on&&row.classList.contains('nav-links')&&row.scrollWidth>row.clientWidth){
+      row.scrollTo({left:a.offsetLeft-row.clientWidth/2+a.offsetWidth/2,behavior:'smooth'});
+    }
+  });
 },{passive:true});
 </script>
 </body>
